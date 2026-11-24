@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Set the character encoding and mobile screen settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- To Allow individual pages to provide their own browser title -->
+    <title>{% block title %}EventEase - University Events{% endblock %}</title>
+
+    <!-- To Load the main EventEase stylesheet -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Main website navigation -->
+    <header class="website-header">
+
+        <nav class="website-navigation">
+
+            <a href="{{ url_for('home') }}" class="website-logo">
+                EventEase
+            </a>
+
+            <!-- Main navigation links -->
+            <div class="navigation-links">
+
+                <a href="{{ url_for('home') }}">Home</a>
+
+                <a href="{{ url_for('home') }}#event-categories">
+                    Categories
+                </a>
+
+                <!-- These links will be connected when those pages are created -->
+                <a href="#">Browse Events</a>
+                <a href="#">Login</a>
+
+                <a href="#" class="registration-navigation-link">
+                    Register
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <main class="website-main-content">
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+
+    <!-- Shared website footer -->
+    <footer class="website-footer">
+
+        <div class="footer-content">
+
+            <p>
+                &copy; 2026 EventEase.
+                University Events Made Easier.
+            </p>
+
+            <p>
+                Discover. Connect. Participate.
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

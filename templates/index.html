@@ -1,0 +1,121 @@
+<!-- This Jinja2 Template hepls to Reuse the navigation and footer from the shared layout without 
+ needing to make head and nav, style sheet, footer and other shared elements in every page  -->
+{% extends "base.html" %}
+
+<!-- Set the browser title for the homepage -->
+{% block title %}Home | EventEase{% endblock %}
+
+
+<!-- Homepage content starts here -->
+{% block content %}
+
+
+<!-- Introduction section -->
+<section class="homepage-introduction">
+
+    <div class="homepage-introduction-content">
+
+        <p class="homepage-description-label">
+            UNIVERSITY EVENT BOOKING PLATFORM
+        </p>
+
+        <h1>
+            Discover University Events.
+            Make New Experiences.
+        </h1>
+
+        <p class="homepage-description">
+            Explore workshops, seminars, conferences and
+            networking opportunities at your college or
+            university. Find events that interest you
+            and reserve your place with EventEase.
+        </p>
+
+        <!-- Move visitors down to the available categories -->
+        <a href="#event-categories" class="main-action-link">
+            Explore Event Categories
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Displays event categories retrieved from the MySQL database -->
+<section class="event-categories-section"
+         id="event-categories">
+
+    <div class="section-heading">
+
+        <p class="section-description-label">
+            FIND SOMETHING INTERESTING
+        </p>
+
+        <h2>Explore Event Categories</h2>
+
+        <p>
+            Discover opportunities to learn new skills,
+            develop your interests and connect with others.
+        </p>
+
+    </div>
+
+
+    <!-- Category cards are generated automatically from database records -->
+    <div class="event-category-list">
+
+        <!--it tells jinja to repeat the category card for every category Flask receives from MySQL-->
+        {% for category in categories %}
+
+            <article class="event-category-card">
+
+                <div class="event-category-icon">
+                    
+                </div>
+
+                <h3>{{ category.category_name }}</h3>
+
+                <p>
+                    Explore events in
+                    {{ category.category_name.lower() }}
+                    and discover new opportunities.
+                </p>
+
+            </article>
+
+        {% else %}
+
+            <!-- Display this message if the database contains no categories -->
+            <p class="empty-category-message">
+                No event categories are currently available.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!--information section on what application offers to students and organisers -->
+<section class="application-information-section">
+
+    <div class="application-information-content">
+
+        <h2>One Place for University Events</h2>
+
+        <p>
+            EventEase provides students with a central
+            platform to discover university activities
+            and reserve their places.
+
+            Event organisers can also manage events
+            and monitor reservations through the system.
+        </p>
+
+    </div>
+
+</section>
+
+<!--this marks where the homepage content ends-->
+{% endblock %}
