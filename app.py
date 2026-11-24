@@ -1,8 +1,15 @@
+
+
+
+
+
+
+
 # Import the required libraries
 import os
 import pymysql
 
-from flask import Flask
+from flask import Flask, render_template
 from dotenv import load_dotenv
 
 # Load private settings from the .env file
@@ -39,24 +46,28 @@ def home():
     try:
         with connection.cursor() as cursor:
 
-            # Check the database name
-            cursor.execute("SELECT DATABASE() AS database_name")
-            database = cursor.fetchone()
+                        # Retrieve all available event categories
+            cursor.execute("""
+                SELECT category_id, category_name
+                FROM categories
+                ORDER BY category_name
+            """)
 
-            # Count the available event categories
-            cursor.execute("SELECT COUNT(*) AS total FROM categories")
-            categories = cursor.fetchone()
+            # Store the returned category records
+            categories = cursor.fetchall()
 
-        return (
-            "EventEase is running successfully!<br>"
-            f"Connected database: {database['database_name']}<br>"
-            f"Available categories: {categories['total']}"
+        # Display the homepage and provide its category data
+        return render_template(
+            "index.html",
+            categories=categories
         )
 
     finally:
+
+        # Always close the database connection
         connection.close()
 
 
-# Run the application locally
+# Run the Flask development server
 if __name__ == "__main__":
     app.run(debug=True)

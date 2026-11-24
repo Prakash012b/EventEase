@@ -1,0 +1,223 @@
+
+
+
+
+/* 1. General website settings*/
+
+/* Remove default spacing and use predictable sizing */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Main font and background colour */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+    color: #333333;
+    line-height: 1.6;
+}
+
+/* 2. Website navigation*/
+
+.website-header {
+    background-color: #142b4a;
+    padding: 18px 8%;
+}
+
+.website-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.website-logo {
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.navigation-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.navigation-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.navigation-links a:hover {
+    color: #a9d4ff;
+}
+
+/* Register navigation link */
+.registration-navigation-link {
+    background-color: #2878c8;
+    padding: 8px 15px;
+    border-radius: 5px;
+}
+
+/* 3. Homepage introduction */
+
+.homepage-introduction {
+    background-color: #e8f1fb;
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.homepage-introduction-content {
+    max-width: 750px;
+    margin: auto;
+}
+
+.homepage-description-label,
+.section-description-label {
+    color: #2878c8;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.homepage-introduction h1 {
+    color: #142b4a;
+    font-size: 36px;
+    margin-bottom: 18px;
+}
+
+.homepage-description {
+    margin-bottom: 25px;
+}
+
+/* Main homepage button */
+.main-action-link {
+    display: inline-block;
+    background-color: #2878c8;
+    color: white;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 5px;
+}
+
+.main-action-link:hover {
+    background-color: #1d5f9f;
+}
+
+/* 4. Event categories */
+
+.event-categories-section {
+    padding: 55px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    color: #142b4a;
+    margin-bottom: 10px;
+}
+
+.event-category-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.event-category-card {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid #dddddd;
+    border-radius: 7px;
+    text-align: center;
+}
+
+.event-category-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.event-category-card h3 {
+    color: #142b4a;
+    margin-bottom: 8px;
+}
+
+.empty-category-message {
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+/* 5. Application information */
+
+.application-information-section {
+    background-color: white;
+    padding: 45px 8%;
+    text-align: center;
+}
+
+.application-information-content {
+    max-width: 700px;
+    margin: auto;
+}
+
+.application-information-content h2 {
+    color: #142b4a;
+    margin-bottom: 12px;
+}
+
+
+
+
+
+
+
+/* 6. Website footer */
+
+.website-footer {
+    background-color: #142b4a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+.footer-content p {
+    margin: 5px 0;
+}
+
+
+
+
+
+
+
+/* 7. Mobile screen adjustments */
+
+@media (max-width: 768px) {
+
+    /* Stack navigation elements on smaller screens */
+    .website-navigation {
+        flex-direction: column;
+    }
+
+    .navigation-links {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    /* Reduce homepage heading size */
+    .homepage-introduction h1 {
+        font-size: 27px;
+    }
+
+    /* Display one category card per row */
+    .event-category-list {
+        grid-template-columns: 1fr;
+    }
+}
