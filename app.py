@@ -9,17 +9,9 @@
 import os
 import pymysql
 
-from flask import (
-    Flask,
-    render_template,
-    request,
-    redirect,
-    url_for,
-    flash
-)
-
+from flask import Flask,render_template,request, redirect, url_for, flash, session
 from flask_wtf.csrf import CSRFProtect
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
 
 # Load private settings from the .env file
@@ -30,6 +22,11 @@ app = Flask(__name__)
 
 # Load the secret key from the private .env file
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
+# Session cookie security settings
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = False
 
 # Enable CSRF protection for submitted forms
 csrf = CSRFProtect(app)
@@ -149,6 +146,72 @@ def register():
         # Close the database connection after the operation
         connection.close()
 
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    # Display the login page
+    if request.method == "GET":
+        return render_template("login.html")
+
+    # Get the submitted login details
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    # Check that both fields have been completed
+    if not email or not password:
+        flash("Please enter your email and password.")
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Find the account using its email address
+            cursor.execute(
+                """
+                SELECT user_id, full_name, email, password_hash, role
+                FROM users
+                WHERE email = %s
+                """,
+                (email,)
+            )
+
+            user = cursor.fetchone()
+
+        # Check the submitted password against the stored hash
+        if user and check_password_hash(
+            user["password_hash"], password
+        ):
+
+            # Clear any previous session data
+            session.clear()
+
+            # Store the authenticated user's information
+            session["user_id"] = user["user_id"]
+            session["full_name"] = user["full_name"]
+            session["role"] = user["role"]
+
+            flash("Login successful. Welcome to EventEase!")
+            return redirect(url_for("home"))
+
+        # Use the same message for an unknown email or wrong password
+        flash("Invalid email or password.")
+        return redirect(url_for("login"))
+
+    finally:
+        connection.close()
+
+@app.route("/logout", methods=["POST"])
+def logout():
+
+    # Remove all information stored in the session
+    session.clear()
+
+    flash("You have been logged out successfully.")
+
+    return redirect(url_for("home"))    
 
 
 # Run the Flask development server

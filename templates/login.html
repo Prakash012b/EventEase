@@ -1,0 +1,53 @@
+{% block content %}
+
+<section class="login-section">
+
+    <div class="login-container">
+
+        <h1>Welcome Back</h1>
+
+        <p class="login-description">
+            Log in to access your EventEase account.
+        </p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-field">
+                <label for="email">Email Address</label>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       maxlength="150"
+                       required>
+            </div>
+
+            <div class="form-field">
+                <label for="password">Password</label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       maxlength="128"
+                       required>
+            </div>
+
+            <button type="submit" class="login-button">
+                Login
+            </button>
+
+        </form>
+
+        <p class="register-prompt">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register here</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

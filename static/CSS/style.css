@@ -247,6 +247,50 @@ body {
     color: #142b4a;
 }
 
+/* Login page */
+
+.login-section {
+    padding: 40px 20px;
+}
+
+.login-container {
+    background: white;
+    max-width: 450px;
+    margin: auto;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.login-container h1 {
+    color: #142b4a;
+    text-align: center;
+}
+
+.login-description {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.login-button {
+    width: 100%;
+    padding: 12px;
+    background: #2878c8;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #1d5f9f;
+}
+
+.register-prompt {
+    text-align: center;
+    margin-top: 20px;
+}
+
 
 /*  Website footer */
 

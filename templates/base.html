@@ -36,12 +36,28 @@
 
                 <!-- These links will be connected when those pages are created -->
                 <a href="#">Browse Events</a>
-                <a href="#">Login</a>
+                                {% if session.get("user_id") %}
 
-                <a href="{{ url_for('register') }}"
-                   class="registration-navigation-link">
-                    Register
-                </a>
+                    <span>
+                        Welcome, {{ session.get("full_name") }}
+                    </span>
+
+                    <form method="POST" action="{{ url_for('logout') }}">
+                        <input type="hidden" name="csrf_token"
+                            value="{{ csrf_token() }}">
+
+                        <button type="submit">
+                            Logout
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+
+                    <a href="{{ url_for('register') }}">Register</a>
+
+                {% endif %}
 
             </div>
 
