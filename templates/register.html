@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Register | EventEase{% endblock %}
+
+{% block content %}
+
+<section class="registration-section">
+
+    <div class="registration-container">
+
+        <h1>Create an Account</h1>
+
+        <p class="registration-description">
+            Register to discover and book university events.
+        </p>
+
+        <!-- Registration form -->
+        <form method="POST" action="{{ url_for('register') }}">
+
+            <!-- Security token -->
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <!-- Full name -->
+            <div class="form-field">
+                <label for="full_name">Full Name</label>
+                <input type="text"
+                       id="full_name"
+                       name="full_name"
+                       required>
+            </div>
+
+            <!-- Email address -->
+            <div class="form-field">
+                <label for="email">Email Address</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       required>
+            </div>
+
+            <!-- Password -->
+            <div class="form-field">
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       minlength="12"
+                       maxlength="128"
+                       required>
+            </div>
+
+            <!-- Confirm password -->
+            <div class="form-field">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       minlength="12"
+                       maxlength="128"
+                       required>
+            </div>
+
+            <button type="submit" class="registration-button">
+                Register
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}
