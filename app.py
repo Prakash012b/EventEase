@@ -160,8 +160,10 @@ def login():
 
     # Check that both fields have been completed
     if not email or not password:
-        flash("Please enter your email and password.")
-        return redirect(url_for("login"))
+        return render_template(
+            "login.html",
+            error_message="Please enter your email and password."
+        )
 
     connection = get_db_connection()
 
@@ -195,10 +197,12 @@ def login():
 
             flash("Login successful. Welcome to EventEase!")
             return redirect(url_for("home"))
-
-        # Use the same message for an unknown email or wrong password
-        flash("Invalid email or password.")
-        return redirect(url_for("login"))
+        else:
+        # Show an error when the email or password is incorrect
+            return render_template(
+                "login.html",
+                error_message="Invalid email or password."
+            )
 
     finally:
         connection.close()

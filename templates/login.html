@@ -6,10 +6,11 @@
 
         <h1>Welcome Back</h1>
 
+    {% if error_message %}
         <p class="login-description">
-            Log in to access your EventEase account.
+            {{ error_message }}
         </p>
-
+    {% endif %}
         <form method="POST" action="{{ url_for('login') }}">
 
             <input type="hidden" name="csrf_token"

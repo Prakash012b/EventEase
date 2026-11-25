@@ -291,6 +291,14 @@ body {
     margin-top: 20px;
 }
 
+/* Login error message */
+
+.login-error-message {
+    background: #fdeaea;
+    color: #a40000;
+    margin-bottom: 15px;
+    text-align: center;
+}
 
 /*  Website footer */
 
