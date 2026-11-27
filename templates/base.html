@@ -37,6 +37,15 @@
                 <!-- These links will be connected when those pages are created -->
                 <a href="{{ url_for('browse_events') }}">Browse Events</a>
                 
+                <!-- Allow students to view their personal bookings. -->
+                {% if session.get('user_id') and session.get('role') == 'student' %}
+
+                <a href="{{ url_for('my_bookings') }}">
+                    My Bookings
+                </a>
+
+                {% endif %}
+
                 <!--checks wheather a user is logged in-->
                 {% if session.get("user_id") %}
 

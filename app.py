@@ -557,6 +557,124 @@ def book_event(event_id):
         # Close the database connection.
         connection.close()
 
+# Display the bookings belonging to the currently logged-in student.
+@app.route("/my-bookings")
+def my_bookings():
+
+    # Require the user to log in before viewing bookings.
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    # Only student accounts can access this page.
+    if session.get("role") != "student":
+        return "Access denied", 403
+
+    # Open a connection to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+
+        # Create a database cursor for executing SQL.
+        with connection.cursor() as cursor:
+
+            # Retrieve only bookings belonging to this student.
+            cursor.execute("""
+                SELECT
+                    b.booking_id,
+                    b.booking_date,
+                    b.status,
+                    e.title,
+                    e.venue,
+                    e.event_date,
+                    e.start_time,
+                    e.end_time
+                FROM bookings b
+                JOIN events e ON b.event_id = e.event_id
+                WHERE b.user_id = %s
+                ORDER BY b.booking_date DESC
+            """, (session["user_id"],))
+
+            # Store the matching bookings.
+            bookings = cursor.fetchall()
+
+        # Display the student's bookings.
+        return render_template(
+            "my_bookings.html",
+            bookings=bookings
+        )
+
+    finally:
+
+        # Close the database connection after use.
+        connection.close()
+
+# Allow a student to cancel their own event booking.
+@app.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
+def cancel_booking(booking_id):
+
+    # Require the student to be logged in.
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    # Only student accounts can cancel bookings.
+    if session.get("role") != "student":
+        return "Access denied", 403
+
+    # Open a connection to the database.
+    connection = get_db_connection()
+
+    try:
+
+        # Create a cursor for database operations.
+        with connection.cursor() as cursor:
+
+            # Find the booking and confirm it belongs to this student.
+            cursor.execute("""
+                SELECT booking_id, status
+                FROM bookings
+                WHERE booking_id = %s
+                  AND user_id = %s
+            """, (
+                booking_id,
+                session["user_id"]
+            ))
+
+            # Retrieve the matching booking.
+            booking = cursor.fetchone()
+
+            # Reject the request if the booking does not belong to the student.
+            if booking is None:
+                return "Booking not found", 404
+
+            # Prevent cancellation of a booking already cancelled.
+            if booking["status"] == "cancelled":
+                flash("This booking has already been cancelled.")
+                return redirect(url_for("my_bookings"))
+
+            # Update the booking status instead of deleting the record.
+            cursor.execute("""
+                UPDATE bookings
+                SET status = 'cancelled'
+                WHERE booking_id = %s
+                  AND user_id = %s
+            """, (
+                booking_id,
+                session["user_id"]
+            ))
+
+            # Save the cancellation in the database.
+            connection.commit()
+
+            # Inform the student that the cancellation succeeded.
+            flash("Your booking has been cancelled.")
+
+        # Return the student to their bookings page.
+        return redirect(url_for("my_bookings"))
+
+    finally:
+
+        # Close the database connection.
+        connection.close()
 
 @app.route("/logout", methods=["POST"])
 def logout():

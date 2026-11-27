@@ -1,0 +1,69 @@
+<!-- Use the shared EventEase layout. -->
+{% extends "base.html" %}
+
+<!-- Set the browser page title. -->
+{% block title %}My Bookings{% endblock %}
+
+<!-- Display the page content. -->
+{% block content %}
+
+<h1>My Bookings</h1>
+
+<!-- Explain the purpose of this page. -->
+<p>View and manage your EventEase bookings.</p>
+
+<!-- Display each booking retrieved from the database. -->
+{% for booking in bookings %}
+
+    <div class="event-card">
+
+        <!-- Display the booked event's information. -->
+        <h2>{{ booking.title }}</h2>
+
+        <p>Venue: {{ booking.venue }}</p>
+
+        <p>Date: {{ booking.event_date }}</p>
+
+        <p>Start Time: {{ booking.start_time }}</p>
+
+        <p>End Time: {{ booking.end_time }}</p>
+
+        <!-- Display the current booking status. -->
+        <p>Booking Status: {{ booking.status }}</p>
+
+        <!-- Allow cancellation only for confirmed bookings. -->
+        {% if booking.status == 'confirmed' %}
+
+            <form method="POST"
+                  action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}">
+
+                <!-- Include a CSRF token to protect the form. -->
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- Submit a request to cancel this booking. -->
+                <button type="submit"
+                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+                    Cancel Booking
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+{% else %}
+
+    <!-- Display this message if the student has no bookings. -->
+    <p>You have not booked any events yet.</p>
+
+    <!-- Provide a link to browse available events. -->
+    <a href="{{ url_for('browse_events') }}">
+        Browse Events
+    </a>
+
+{% endfor %}
+
+{% endblock %}
