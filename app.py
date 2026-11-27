@@ -207,6 +207,59 @@ def login():
     finally:
         connection.close()
 
+
+@app.route("/events")
+def browse_events():
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            cursor.execute("""
+                SELECT e.event_id, e.title, e.venue,
+                       e.event_date, c.category_name
+                FROM events e
+                JOIN categories c
+                ON e.category_id = c.category_id
+                WHERE e.event_date >= CURDATE()
+                ORDER BY e.event_date
+            """)
+
+            events = cursor.fetchall()
+
+        return render_template("events.html", events=events)
+
+    finally:
+        connection.close()
+
+@app.route("/events/<int:event_id>")
+def event_details(event_id):
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            cursor.execute("""
+                SELECT e.*, c.category_name
+                FROM events e
+                JOIN categories c
+                ON e.category_id = c.category_id
+                WHERE e.event_id = %s
+            """, (event_id,))
+
+            event = cursor.fetchone()
+
+        if event is None:
+            return "Event not found", 404
+
+        return render_template("event_details.html", event=event)
+
+    finally:
+        connection.close()
+
+
 @app.route("/logout", methods=["POST"])
 def logout():
 

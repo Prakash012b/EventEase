@@ -300,6 +300,27 @@ body {
     text-align: center;
 }
 
+
+/* Browse events and event details */
+
+.event-card {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.event-card h2 {
+    color: #142b4a;
+}
+
+.event-card a {
+    color: #2878c8;
+}
+
+
+
 /*  Website footer */
 
 .website-footer {
@@ -340,6 +361,10 @@ body {
 
     /* Display one category card per row */
     .event-category-list {
+        grid-template-columns: 1fr;
+    }
+
+    .events-list {
         grid-template-columns: 1fr;
     }
 }

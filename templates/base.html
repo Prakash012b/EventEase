@@ -35,7 +35,7 @@
                 </a>
 
                 <!-- These links will be connected when those pages are created -->
-                <a href="#">Browse Events</a>
+                <a href="{{ url_for('browse_events') }}">Browse Events</a>
                                 {% if session.get("user_id") %}
 
                     <span>

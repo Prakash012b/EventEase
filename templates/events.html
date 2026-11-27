@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Events{% endblock %}
+
+{% block content %}
+
+<h1>Browse Events</h1>
+
+{% for event in events %}
+
+    <div class="event-card">
+
+        <h2>{{ event.title }}</h2>
+
+        <p>Category: {{ event.category_name }}</p>
+
+        <p>Venue: {{ event.venue }}</p>
+
+        <p>Date: {{ event.event_date }}</p>
+
+        <a href="{{ url_for('event_details', event_id=event.event_id) }}">
+            View Details
+        </a>
+
+    </div>
+
+{% else %}
+
+    <p>No upcoming events available.</p>
+
+{% endfor %}
+
+{% endblock %}
