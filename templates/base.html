@@ -36,12 +36,21 @@
 
                 <!-- These links will be connected when those pages are created -->
                 <a href="{{ url_for('browse_events') }}">Browse Events</a>
-                                {% if session.get("user_id") %}
+                
+                <!--checks wheather a user is logged in-->
+                {% if session.get("user_id") %}
 
-                    <span>
-                        Welcome, {{ session.get("full_name") }}
-                    </span>
+                   <!--Displays logged-in user's name-->
+                    <span> Welcome, {{ session.get("full_name") }} </span>
 
+                    <!-- Display the dashboard link only for administrators. -->
+                    {% if session.get('role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}">
+                            Admin Dashboard
+                        </a>
+                    {% endif %}
+
+                    <!--Logout form uses POST and CSRF protection-->
                     <form method="POST" action="{{ url_for('logout') }}">
                         <input type="hidden" name="csrf_token"
                             value="{{ csrf_token() }}">
@@ -51,6 +60,7 @@
                         </button>
                     </form>
 
+                <!--Display login and registration links -->
                 {% else %}
 
                     <a href="{{ url_for('login') }}">Login</a>

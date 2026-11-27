@@ -13,6 +13,8 @@ from flask import Flask,render_template,request, redirect, url_for, flash, sessi
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
+# Allows us to preserve the original route information when creating our admin access-control.
+from functools import wraps
 
 # Load private settings from the .env file
 load_dotenv()
@@ -205,6 +207,159 @@ def login():
             )
 
     finally:
+        connection.close()
+
+
+# This decorator protects pages that only administrators can access.
+def admin_required(route_function):
+
+    # Preserve the original route's name and information.
+    @wraps(route_function)
+    def check_admin(*args, **kwargs):
+
+        if "user_id" not in session:
+
+            return redirect(url_for("login"))
+
+        # Check whether the logged-in user is an administrator.
+        if session.get("role") != "admin":
+
+            # HTTP 403 means the user does not have permission.
+            return "Access denied", 403
+
+        # If the user is an admin, allow the requested page to open.
+        return route_function(*args, **kwargs)
+
+    # Return the protected version of the route.
+    return check_admin
+
+# This route displays the administrator dashboard.
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+
+    return render_template("admin_dashboard.html")
+
+# This route allows administrators to create new events.
+@app.route("/admin/events/add", methods=["GET", "POST"])
+@admin_required
+def add_event():
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+
+        # Create a database cursor to execute SQL queries.
+        with connection.cursor() as cursor:
+
+            # Check whether the form has been submitted.
+            if request.method == "POST":
+
+                # Get the submitted form values.
+                # strip() removes unnecessary spaces.
+                title = request.form.get("title", "").strip()
+                description = request.form.get("description", "").strip()
+                category_id = request.form.get("category_id", "")
+                venue = request.form.get("venue", "").strip()
+                event_date = request.form.get("event_date", "")
+                start_time = request.form.get("start_time", "")
+                end_time = request.form.get("end_time", "")
+                capacity = request.form.get("capacity", "")
+
+                # Make sure all required fields have been completed.
+                if not all([
+                    title, description, category_id, venue,
+                    event_date, start_time, end_time, capacity
+                ]):
+                    flash("Please complete all event fields.")
+                    return redirect(url_for("add_event"))
+
+                # Check that the capacity is a valid whole number.
+                try:
+                    capacity = int(capacity)
+
+                except (ValueError, TypeError):
+                    flash("Please enter a valid capacity.")
+                    return redirect(url_for("add_event"))
+
+                # Capacity must be greater than zero.
+                if capacity < 1:
+                    flash("Capacity must be at least 1.")
+                    return redirect(url_for("add_event"))
+
+                # Check that the event title and venue fit the database.
+                if len(title) > 150 or len(venue) > 200:
+                    flash("The title or venue is too long.")
+                    return redirect(url_for("add_event"))
+
+                # Check that the selected category exists.
+                cursor.execute("""
+                    SELECT category_id
+                    FROM categories
+                    WHERE category_id = %s
+                """, (category_id,))
+
+                category = cursor.fetchone()
+
+                if category is None:
+                    flash("Please select a valid category.")
+                    return redirect(url_for("add_event"))
+
+                # Insert the new event into the database.
+    
+                cursor.execute("""
+                    INSERT INTO events (
+                        category_id,
+                        title,
+                        description,
+                        venue,
+                        event_date,
+                        start_time,
+                        end_time,
+                        capacity,
+                        created_by
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    category_id,
+                    title,
+                    description,
+                    venue,
+                    event_date,
+                    start_time,
+                    end_time,
+                    capacity,
+                    session["user_id"]
+                ))
+
+                # Saves new event permanently in MySQL.
+                connection.commit()
+
+                # Display a success message to the administrator.
+                flash("Event added successfully.")
+
+                # Return to the admin dashboard.
+                return redirect(url_for("admin_dashboard"))
+
+            # If the page is opened using GET, retrieve categories.
+            cursor.execute("""
+                SELECT category_id, category_name
+                FROM categories
+                ORDER BY category_name
+            """)
+
+            categories = cursor.fetchall()
+
+        # Display the form and send the categories to its template.
+        return render_template(
+            "add_event.html",
+            categories=categories
+        )
+
+    finally:
+
+        # Always close the database connection.
         connection.close()
 
 

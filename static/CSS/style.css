@@ -247,7 +247,7 @@ body {
     color: #142b4a;
 }
 
-/* Login page */
+/* 7. Login page */
 
 .login-section {
     padding: 40px 20px;
@@ -301,7 +301,7 @@ body {
 }
 
 
-/* Browse events and event details */
+/* 8. Browse events and event details */
 
 .event-card {
     background: white;
@@ -318,6 +318,51 @@ body {
 .event-card a {
     color: #2878c8;
 }
+
+/*Admin dashboard and Add events page*/
+/* Style the admin dashboard heading. */
+h1 {
+    color: #142b4a;
+}
+
+/* Add spacing around the event form. */
+form {
+    margin-top: 20px;
+}
+
+/* Make form labels appear on separate lines. */
+label {
+    display: block;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+
+/* Give form fields a consistent size and appearance. */
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* Allow the description field to be resized vertically. */
+textarea {
+    min-height: 100px;
+}
+
+/* Style the form submission button. */
+button {
+    background-color: #2878c8;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
 
 
 

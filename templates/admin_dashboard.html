@@ -1,0 +1,29 @@
+<!-- Use the shared EventEase layout and navigation same as base page -->
+{% extends "base.html" %}
+
+<!-- Set the browser tab title. -->
+{% block title %}Admin Dashboard{% endblock %}
+
+<!-- Start the main page content. -->
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<p>Welcome to EventEase administration.</p>
+
+<!-- Link to the page where admin adds events. -->
+<p>
+    <a href="{{ url_for('add_event') }}">
+        Add New Event
+    </a>
+</p>
+
+<!-- Link to the public event listing. -->
+<p>
+    <a href="{{ url_for('browse_events') }}">
+        Browse Events
+    </a>
+</p>
+
+<!-- End the main page content. -->
+{% endblock %}

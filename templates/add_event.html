@@ -1,0 +1,74 @@
+<!-- Use the shared EventEase page layout. -->
+{% extends "base.html" %}
+
+<!-- Set the browser tab title. -->
+{% block title %}Add Event{% endblock %}
+
+{% block content %}
+
+<h1>Add New Event</h1>
+
+<!-- To Send the event information to the Flask route. -->
+<form method="POST">
+
+    <!-- Include a CSRF token to protect the form from
+         cross-site request forgery attacks. -->
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <!-- Event title field. -->
+    <label>Event Title</label>
+    <input type="text" name="title" maxlength="150" required>
+
+    <!-- Event description field. -->
+    <label>Description</label>
+    <textarea name="description" required></textarea>
+
+    <!-- Get available categories from the database. -->
+    <label>Category</label>
+    <select name="category_id" required>
+
+        {% for category in categories %}
+
+            <!-- Use the category ID as the submitted value. -->
+            <option value="{{ category.category_id }}">
+                {{ category.category_name }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <!-- Event location. -->
+    <label>Venue</label>
+    <input type="text" name="venue" maxlength="200" required>
+
+    <!-- Event date. -->
+    <label>Date</label>
+    <input type="date" name="event_date" required>
+
+    <!-- Event start time. -->
+    <label>Start Time</label>
+    <input type="time" name="start_time" required>
+
+    <!-- Event end time. -->
+    <label>End Time</label>
+    <input type="time" name="end_time" required>
+
+    <!-- Maximum number of people who can attend. -->
+    <label>Capacity</label>
+    <input type="number" name="capacity" min="1" required>
+
+    <!-- Submit the form to Flask. -->
+    <button type="submit">Save Event</button>
+
+</form>
+
+<!-- Return to the admin dashboard. -->
+<p>
+    <a href="{{ url_for('admin_dashboard') }}">
+        Back to Dashboard
+    </a>
+</p>
+
+{% endblock %}
