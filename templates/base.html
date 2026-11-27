@@ -41,8 +41,9 @@
                 {% if session.get("user_id") %}
 
                    <!--Displays logged-in user's name-->
-                    <span> Welcome, {{ session.get("full_name") }} </span>
-
+                    <span class="welcome-user">
+                        Welcome, {{ session.get('full_name') }}
+                    </span>
                     <!-- Display the dashboard link only for administrators. -->
                     {% if session.get('role') == 'admin' %}
                         <a href="{{ url_for('admin_dashboard') }}">

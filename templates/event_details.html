@@ -20,6 +20,31 @@
 
 <p>Capacity: {{ event.capacity }}</p>
 
+<!-- Only logged-in students can see the booking button. -->
+{% if session.get('user_id') and session.get('role') == 'student' %}
+
+    <!-- Submit a booking request for this event. -->
+    <form method="POST"
+          action="{{ url_for('book_event', event_id=event.event_id) }}">
+
+        <!-- Include CSRF protection. -->
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">Book Event</button>
+
+    </form>
+
+<!-- Visitors must log in before they can book. -->
+{% elif not session.get('user_id') %}
+
+    <p>Please log in as a student to book this event.</p>
+
+    <a href="{{ url_for('login') }}">Login to Book</a>
+
+{% endif %}
+
+
 <a href="{{ url_for('browse_events') }}">Back to Events</a>
 
 {% endblock %}

@@ -363,7 +363,12 @@ button {
     cursor: pointer;
 }
 
-
+/* Make the logged-in user's welcome message clear and readable. */
+.welcome-user {
+    color: #ffffff;
+    opacity: 1;
+    font-weight: bold;
+}
 
 
 /*  Website footer */

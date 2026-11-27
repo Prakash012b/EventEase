@@ -240,6 +240,53 @@ def admin_dashboard():
 
     return render_template("admin_dashboard.html")
 
+# Allow administrators to delete an event.
+@app.route("/admin/events/delete/<int:event_id>", methods=["POST"])
+@admin_required
+def delete_event(event_id):
+
+    # Connect to the database.
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Check whether the event has any bookings.
+            cursor.execute("""
+                SELECT COUNT(*) AS booking_count
+                FROM bookings
+                WHERE event_id = %s
+            """, (event_id,))
+
+            result = cursor.fetchone()
+
+            # Do not delete an event that has booking records.
+            if result["booking_count"] > 0:
+                flash("This event has bookings and cannot be deleted.")
+                return redirect(url_for("admin_dashboard"))
+
+            # Delete the event if it has no bookings.
+            cursor.execute("""
+                DELETE FROM events
+                WHERE event_id = %s
+            """, (event_id,))
+
+            # Save the deletion in MySQL.
+            connection.commit()
+
+            # Check whether an event was actually deleted.
+            if cursor.rowcount == 1:
+                flash("Event deleted successfully.")
+            else:
+                flash("Event not found.")
+
+        return redirect(url_for("admin_dashboard"))
+
+    finally:
+        # Always close the database connection.
+        connection.close()
+
+
 # This route allows administrators to create new events.
 @app.route("/admin/events/add", methods=["GET", "POST"])
 @admin_required
@@ -412,6 +459,102 @@ def event_details(event_id):
         return render_template("event_details.html", event=event)
 
     finally:
+        connection.close()
+
+
+    # Allow a logged-in student to book an event.
+@app.route("/events/<int:event_id>/book", methods=["POST"])
+def book_event(event_id):
+
+    # Check whether the user is logged in.
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    # Only students can make bookings.
+    if session.get("role") != "student":
+        return "Access denied", 403
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Find the selected event and its capacity.
+            cursor.execute("""
+                SELECT event_id, capacity
+                FROM events
+                WHERE event_id = %s
+            """, (event_id,))
+
+            event = cursor.fetchone()
+
+            # Check whether the event exists.
+            if event is None:
+                return "Event not found", 404
+
+            # Check whether this student already has a booking.
+            cursor.execute("""
+                SELECT booking_id, status
+                FROM bookings
+                WHERE user_id = %s AND event_id = %s
+            """, (session["user_id"], event_id))
+
+            existing_booking = cursor.fetchone()
+
+            # Prevent a second active booking.
+            if existing_booking and existing_booking["status"] == "confirmed":
+                flash("You have already booked this event.")
+                return redirect(url_for(
+                    "event_details", event_id=event_id
+                ))
+
+            # Count the number of confirmed bookings.
+            cursor.execute("""
+                SELECT COUNT(*) AS total
+                FROM bookings
+                WHERE event_id = %s AND status = 'confirmed'
+            """, (event_id,))
+
+            booking_count = cursor.fetchone()["total"]
+
+            # Do not allow bookings when the event is full.
+            if booking_count >= event["capacity"]:
+                flash("Sorry, this event is fully booked.")
+                return redirect(url_for(
+                    "event_details", event_id=event_id
+                ))
+
+            # If the student previously cancelled, reactivate that booking.
+            if existing_booking:
+
+                cursor.execute("""
+                    UPDATE bookings
+                    SET status = 'confirmed',
+                        booking_date = CURRENT_TIMESTAMP
+                    WHERE booking_id = %s
+                """, (existing_booking["booking_id"],))
+
+            else:
+
+                # Create a new booking for this student.
+                cursor.execute("""
+                    INSERT INTO bookings (user_id, event_id)
+                    VALUES (%s, %s)
+                """, (session["user_id"], event_id))
+
+            # Save the booking in MySQL.
+            connection.commit()
+
+            flash("Your event booking was successful.")
+
+        # Return the student to the event details page.
+        return redirect(url_for(
+            "event_details", event_id=event_id
+        ))
+
+    finally:
+        # Close the database connection.
         connection.close()
 
 
