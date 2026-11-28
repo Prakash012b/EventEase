@@ -6,8 +6,11 @@
 
 
 # Import the required libraries
-import os
+import os    # Import os to create the logs folder and build file paths.
 import pymysql
+import logging   # Import logging to record application and security events.
+# Import RotatingFileHandler to prevent the log file growing indefinitely.
+from logging.handlers import RotatingFileHandler
 
 from flask import Flask,render_template,request, redirect, url_for, flash, session
 from flask_wtf.csrf import CSRFProtect
@@ -33,6 +36,36 @@ app.config["SESSION_COOKIE_SECURE"] = False
 # Enable CSRF protection for submitted forms
 csrf = CSRFProtect(app)
 
+# Set the minimum level of messages that the application will record.
+app.logger.setLevel(logging.INFO)
+
+# Build the path for the folder where log files will be stored.
+log_folder = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "logs"
+)
+
+# Create the logs folder if it does not already exist.
+os.makedirs(log_folder, exist_ok=True)
+
+# Create a rotating log handler.
+# The log file can grow to 1 MB before a backup file is created.
+log_handler = RotatingFileHandler(
+    os.path.join(log_folder, "application.log"),
+    maxBytes=1024 * 1024,
+    backupCount=3
+)
+
+# Define the format of each log entry.
+log_format = logging.Formatter(
+    "%(asctime)s - %(levelname)s - %(message)s"
+)
+
+# Apply the format to the log handler.
+log_handler.setFormatter(log_format)
+
+# Connect the handler to the Flask application logger.
+app.logger.addHandler(log_handler)
 
 # Function to connect to the EventEase database
 def get_db_connection():
@@ -197,6 +230,12 @@ def login():
             session["full_name"] = user["full_name"]
             session["role"] = user["role"]
 
+            # Record the ID of the user who successfully logged in.
+            app.logger.info(
+                "User ID %s logged in successfully.",
+                user["user_id"]
+            )
+
             flash("Login successful. Welcome to EventEase!")
             return redirect(url_for("home"))
         else:
@@ -205,6 +244,9 @@ def login():
                 "login.html",
                 error_message="Invalid email or password."
             )
+
+            # Record an unsuccessful login without storing the submitted password.
+            app.logger.warning("Failed login attempt.")
 
     finally:
         connection.close()
@@ -273,6 +315,13 @@ def delete_event(event_id):
 
             # Save the deletion in MySQL.
             connection.commit()
+
+           # Record the administrator action for security auditing.
+            app.logger.warning(
+                "Administrator user ID %s deleted event ID %s.",
+                session["user_id"],
+                event_id
+            ) 
 
             # Check whether an event was actually deleted.
             if cursor.rowcount == 1:
@@ -548,6 +597,14 @@ def book_event(event_id):
 
             flash("Your event booking was successful.")
 
+
+            # Record the successful booking using the user and event IDs.
+            app.logger.info(
+                "User ID %s booked event ID %s.",
+                session["user_id"],
+                event_id
+            )
+
         # Return the student to the event details page.
         return redirect(url_for(
             "event_details", event_id=event_id
@@ -667,6 +724,13 @@ def cancel_booking(booking_id):
 
             # Inform the student that the cancellation succeeded.
             flash("Your booking has been cancelled.")
+
+        # Record the successful cancellation without logging personal information.
+        app.logger.info(
+            "User ID %s cancelled booking ID %s.",
+            session["user_id"],
+            booking_id
+        )
 
         # Return the student to their bookings page.
         return redirect(url_for("my_bookings"))
