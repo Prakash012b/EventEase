@@ -460,30 +460,109 @@ def add_event():
         connection.close()
 
 
+# Local-only SQL injection demonstration.
+@app.route("/sql-injection-demo", methods=["GET", "POST"])
+@admin_required
+def sql_injection_demo():
+
+    # Store the demonstration results.
+    results = []
+    test_input = ""
+
+    if request.method == "POST":
+
+        # Get the test input submitted through the form.
+        test_input = request.form.get("test_input", "").strip()
+
+        connection = get_db_connection()
+
+        try:
+            with connection.cursor() as cursor:
+
+                # vulnerable query:
+                # The submitted value is inserted directly into SQL.
+                query = f"""
+                    SELECT event_id, title, venue
+                    FROM events
+                    WHERE title = '{test_input}'
+                """
+
+                # Execute the SQL statement for the local demonstration.
+                cursor.execute(query)
+
+                # Retrieve matching event records.
+                results = cursor.fetchall()
+
+        finally:
+            connection.close()
+
+    # Display the demonstration page.
+    return render_template(
+        "sql_injection_demo.html",
+        results=results,
+        test_input=test_input
+    )
+
+
 @app.route("/events")
 def browse_events():
 
+    # Get the search term submitted through the Events page.
+    search_term = request.args.get("search", "").strip()
+
+    # Connect to the EventEase database.
     connection = get_db_connection()
 
     try:
         with connection.cursor() as cursor:
 
-            cursor.execute("""
-                SELECT e.event_id, e.title, e.venue,
-                       e.event_date, c.category_name
-                FROM events e
-                JOIN categories c
-                ON e.category_id = c.category_id
-                WHERE e.event_date >= CURDATE()
-                ORDER BY e.event_date
-            """)
+            # Demonstrate unsafe SQL construction when a search term is provided.
+            if search_term:
 
+                # WARNING: This is intentionally vulnerable.
+                # User input is inserted directly into the SQL statement.
+                # This allows SQL injection and is for local testing only.
+                query = f"""
+                    SELECT e.event_id, e.title, e.venue,
+                           e.event_date, c.category_name
+                    FROM events e
+                    JOIN categories c
+                    ON e.category_id = c.category_id
+                    WHERE e.event_date >= CURDATE()
+                    AND e.title LIKE '%{search_term}%'
+                    ORDER BY e.event_date
+                """
+
+                # Execute the intentionally vulnerable query.
+                cursor.execute(query)
+
+            else:
+
+                # Display all upcoming events when no search is provided.
+                cursor.execute("""
+                    SELECT e.event_id, e.title, e.venue,
+                           e.event_date, c.category_name
+                    FROM events e
+                    JOIN categories c
+                    ON e.category_id = c.category_id
+                    WHERE e.event_date >= CURDATE()
+                    ORDER BY e.event_date
+                """)
+
+            # Retrieve the matching events.
             events = cursor.fetchall()
 
-        return render_template("events.html", events=events)
+        # Display the events and retain the search term in the page.
+        return render_template(
+            "events.html",
+            events=events,
+            search_term=search_term
+        )
 
     finally:
+        # Close the database connection.
         connection.close()
+
 
 @app.route("/events/<int:event_id>")
 def event_details(event_id):

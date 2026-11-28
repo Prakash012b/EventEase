@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}SQL Injection Demonstration{% endblock %}
+
+{% block content %}
+
+<h1>SQL Injection Demonstration</h1>
+
+<p>
+    This local testing page demonstrates the risks of
+    constructing SQL queries using untrusted input.
+</p>
+
+<!-- Submit test input to the demonstration route. -->
+<form method="POST" action="{{ url_for('sql_injection_demo') }}">
+
+    <!-- Protect the form against CSRF attacks. -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="test_input">Event title test input:</label>
+
+    <input
+        type="text"
+        id="test_input"
+        name="test_input"
+        value="{{ test_input }}"
+        placeholder="Enter an event title..."
+        required
+    >
+
+    <button type="submit">Run Demonstration</button>
+
+</form>
+
+<h2>Results</h2>
+
+{% if results %}
+    {% for event in results %}
+        <div class="event-card">
+            <h3>{{ event.title }}</h3>
+            <p>Venue: {{ event.venue }}</p>
+        </div>
+    {% endfor %}
+{% elif test_input %}
+    <p>No matching events found.</p>
+{% endif %}
+
+<a href="{{ url_for('browse_events') }}">Back to Browse Events</a>
+
+{% endblock %}

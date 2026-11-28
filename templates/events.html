@@ -6,6 +6,43 @@
 
 <h1>Browse Events</h1>
 
+<!-- Search upcoming events by their title. -->
+<form method="GET" action="{{ url_for('browse_events') }}">
+
+    <!-- Keep the previously entered search term in the field. -->
+    <input
+        type="text"
+        name="search"
+        placeholder="Search events by title..."
+        value="{{ search_term or '' }}"
+    >
+
+    <!-- Submit the search request. -->
+    <button type="submit">Search</button>
+
+    <!-- Return to the complete event list. -->
+    <a href="{{ url_for('browse_events') }}">Clear Search</a>
+
+</form>
+
+<!-- SQL injection demonstration area for local security testing. -->
+{% if session.get('role') == 'admin' %}
+<section class="security-demo">
+
+    <h2>SQL Injection Demonstration</h2>
+
+    <p>
+        This section is for testing how unsafe SQL queries
+        handle user-supplied input.
+    </p>
+
+    <a href="{{ url_for('sql_injection_demo') }}">
+        Open SQL Injection Demonstration
+    </a>
+
+</section>
+{% endif %}
+
 {% for event in events %}
 
     <div class="event-card">
