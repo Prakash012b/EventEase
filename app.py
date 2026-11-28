@@ -239,14 +239,15 @@ def login():
             flash("Login successful. Welcome to EventEase!")
             return redirect(url_for("home"))
         else:
+             # Record an unsuccessful login without storing the submitted password.
+            app.logger.warning("Failed login attempt.")
         # Show an error when the email or password is incorrect
             return render_template(
                 "login.html",
                 error_message="Invalid email or password."
             )
 
-            # Record an unsuccessful login without storing the submitted password.
-            app.logger.warning("Failed login attempt.")
+           
 
     finally:
         connection.close()
