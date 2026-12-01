@@ -44,3 +44,15 @@ build/
 #python -m pip freeze | Set-Content -Encoding ascii requirements.txt
 #python -m pip install -r requirements.txt
 #
+
+
+#for insecure SQL injection test
+#search Christmas shows related event
+#clear search shows all events
+#   ' OR '1'='1' #     shows All events present are found with given SQL injection tested
+
+
+#for secure SQL injection test
+#search Christmas shows related event
+#clear search shows all events
+#    ' OR '1'='1' #     shows no match event found which means injection payload doesn't return all three event present 

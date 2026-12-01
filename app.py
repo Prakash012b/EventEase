@@ -459,15 +459,69 @@ def add_event():
         # Always close the database connection.
         connection.close()
 
+# Secure SQL injection demonstration.
+@app.route("/sql-injection-demo", methods=["GET", "POST"])
+@admin_required
+def sql_injection_demo():
 
+    # Store the results and submitted test input.
+    results = []
+    test_input = ""
+
+    # Run the demonstration when the form is submitted.
+    if request.method == "POST":
+
+        # Get the input entered by the administrator.
+        test_input = request.form.get("test_input", "").strip()
+
+        # Connect to the EventEase database.
+        connection = get_db_connection()
+
+        try:
+            with connection.cursor() as cursor:
+
+                # Secure query using a parameter placeholder.
+                # User input is treated as data, not SQL instructions.
+                cursor.execute(
+                    """
+                    SELECT event_id, title, venue
+                    FROM events
+                    WHERE title = %s
+                    """,
+                    (test_input,)
+                )
+
+                # Retrieve only records matching the submitted title.
+                results = cursor.fetchall()
+
+        finally:
+            # Close the database connection.
+            connection.close()
+
+    # Display the results on the demonstration page.
+    return render_template(
+        "sql_injection_demo.html",
+        results=results,
+        test_input=test_input
+    )
+
+
+
+
+# Display upcoming events and allow users to search by title.
 @app.route("/events")
 def browse_events():
 
+    # Get the search text submitted through the search form.
+    search_term = request.args.get("search", "").strip()
+
+    # Connect to the EventEase database.
     connection = get_db_connection()
 
     try:
         with connection.cursor() as cursor:
 
+            # Use a parameterised query to safely search event titles.
             cursor.execute("""
                 SELECT e.event_id, e.title, e.venue,
                        e.event_date, c.category_name
@@ -475,14 +529,22 @@ def browse_events():
                 JOIN categories c
                 ON e.category_id = c.category_id
                 WHERE e.event_date >= CURDATE()
+                AND e.title LIKE %s
                 ORDER BY e.event_date
-            """)
+            """, (f"%{search_term}%",))
 
+            # Retrieve the matching events.
             events = cursor.fetchall()
 
-        return render_template("events.html", events=events)
+        # Send the events and search text to the HTML page.
+        return render_template(
+            "events.html",
+            events=events,
+            search_term=search_term
+        )
 
     finally:
+        # Close the database connection.
         connection.close()
 
 @app.route("/events/<int:event_id>")
