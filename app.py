@@ -847,6 +847,15 @@ def reflected_xss_demo():
     )
 
 
+# DOM-Based XSS demonstration page.
+# The vulnerability will be demonstrated in browser-side JavaScript.
+@app.route("/xss/dom", methods=["GET"])
+def dom_xss_demo():
+
+    # Display the DOM XSS demonstration template.
+    return render_template("dom_xss_demo.html")
+
+
 # Run the Flask development server
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,45 @@
+<!-- Use the shared EventEase website layout. -->
+{% extends "base.html" %}
+
+<!-- Display the DOM-Based XSS demonstration. -->
+{% block content %}
+
+<section class="security-demo">
+
+    <h1>DOM-Based XSS Demonstration</h1>
+
+    <p>
+        This page demonstrates how browser-side JavaScript
+        can process information received through a URL.
+    </p>
+
+    <!-- Display the message created by JavaScript. -->
+    <div id="welcome-message">
+        No message provided.
+    </div>
+
+    <p>
+        For testing, add a message after the # symbol
+        in the page URL.
+    </p>
+
+</section>
+
+<script>
+    // Read the information after the # symbol in the URL.
+    const userInput = decodeURIComponent(
+        window.location.hash.substring(1)
+    );
+
+    // Find the element where the message will be displayed.
+    const message = document.getElementById("welcome-message");
+
+    // INTENTIONALLY VULNERABLE:
+    // innerHTML interprets the supplied input as HTML.
+    // This can allow injected JavaScript to execute.
+    if (userInput) {
+        message.innerHTML = "Welcome " + userInput;
+    }
+</script>
+
+{% endblock %}
