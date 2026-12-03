@@ -811,7 +811,22 @@ def logout():
 
     flash("You have been logged out successfully.")
 
-    return redirect(url_for("home"))    
+    return redirect(url_for("home"))  
+
+
+# Secure reflected XSS demonstration route.
+@app.route("/xss/reflected", methods=["GET"])
+def reflected_xss_demo():
+
+    # Read the name submitted through the URL.
+    name = request.args.get("name", "")
+
+    # Pass the input to the template.
+    # Jinja will automatically escape the value when displaying it.
+    return render_template(
+        "reflected_xss_demo.html",
+        name=name
+    )  
 
 
 # Run the Flask development server

@@ -1,0 +1,45 @@
+<!-- Use the shared EventEase website layout. -->
+{% extends "base.html" %}
+
+<!-- Display the reflected XSS demonstration page. -->
+{% block content %}
+
+<section class="security-demo">
+
+    <h1>Reflected XSS Demonstration - Secure Version</h1>
+
+    <p>
+        Enter a name below to test how the application
+        safely displays information received through a URL.
+    </p>
+
+    <!-- Submit the name as a URL parameter. -->
+    <form method="GET" action="{{ url_for('reflected_xss_demo') }}">
+
+        <label for="name">Enter a name:</label>
+
+        <input
+            type="text"
+            id="name"
+            name="name"
+            value="{{ name }}"
+            placeholder="Enter a name"
+        >
+
+        <button type="submit">Submit</button>
+
+    </form>
+
+    <!--
+        SECURE OUTPUT:
+        Normal Jinja output automatically escapes HTML characters.
+        Do not use the |safe filter for untrusted user input.
+    -->
+    {% if name %}
+        <h2>Welcome message:</h2>
+        <p>{{ name }}</p>
+    {% endif %}
+
+</section>
+
+{% endblock %}
