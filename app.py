@@ -831,6 +831,22 @@ def logout():
     return redirect(url_for("home"))    
 
 
+# Reflected XSS demonstration route.
+# local security testing only.
+@app.route("/xss/reflected", methods=["GET"])
+def reflected_xss_demo():
+
+    # Read the name entered through the URL.
+    # Example: /xss/reflected?name=NCI
+    name = request.args.get("name", "")
+
+    # The template will deliberately display HTML page without safe escaping.
+    return render_template(
+        "reflected_xss_demo.html",
+        name=name
+    )
+
+
 # Run the Flask development server
 if __name__ == "__main__":
     app.run(debug=True)
