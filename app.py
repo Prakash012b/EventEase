@@ -829,8 +829,7 @@ def reflected_xss_demo():
     )  
 
 
-# DOM-Based XSS demonstration page.
-# The vulnerability will be demonstrated in browser-side JavaScript.
+# Secure DOM-Based XSS demonstration page.
 @app.route("/xss/dom", methods=["GET"])
 def dom_xss_demo():
 
