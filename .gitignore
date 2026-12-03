@@ -56,3 +56,54 @@ build/
 #search Christmas shows related event
 #clear search shows all events
 #    ' OR '1'='1' #     shows no match event found which means injection payload doesn't return all three event present 
+
+
+
+
+### SQL injection demo ###
+
+# The attacker manipulates SQL queries to interfere with database operations or access information.
+
+# What I did in EventEase:
+# Example from EventEase: the search input caused the database to return all three dummy events.
+
+# Opened the SQL Injection Demonstration page in the insecure branch.
+# Entered a normal event title, such as Christmas Workshop, and confirmed that the matching event was displayed.
+# Submitted the test payload ' OR '1'='1' #.
+# The application returned all three dummy events instead of only the matching event.
+# This happened because the insecure Flask route inserted the user's input directly into the SQL query using an f-string.
+# Typical input - Login or search field
+
+
+
+
+
+###Reflected XSS Demonstration###
+
+# The attacker injects JavaScript into a webpage that is returned by the vulnerable application.
+
+# What I did in EventEase:
+# Example from EventEase: the browser executed the injected JavaScript and displayed an alert.
+
+# Opened http://127.0.0.1:5000/xss/reflected in the insecure branch.
+# Entered a normal name and submitted it. EventEase returned a welcome message containing the name.
+# Submitted <script>alert('DANGER here')</script> as the name.
+# The browser displayed a JavaScript alert, confirming that the application executed the injected script.
+# This happened because the template used Jinja's |safe filter, which bypassed automatic HTML escaping.
+# Typical input - URL parameter or form input
+
+
+
+
+### DOM-Based XSS Demonstration ###
+# DOM-Based XSS occurs when JavaScript processes untrusted input in the browser and inserts it into a webpage without safely handling it.
+
+# What I did in EventEase:
+# Opened http://127.0.0.1:5000/xss/dom in the insecure branch.
+# The page displayed a DOM-Based XSS demonstration. -->
+# <img src=x onerror=alert('DOM XSS Test')> 
+# Used a test payload containing an HTML image element with an onerror event.
+# Added the payload after the # symbol in the URL.
+# The browser executed the injected JavaScript and displayed an alert.
+# This happened because the JavaScript used message.innerHTML to insert the supplied input into the webpage.
+# The browser interpreted the supplied input as HTML instead of displaying it as plain text.
