@@ -1,0 +1,56 @@
+<!-- Use the shared EventEase layout. -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Stored XSS Demonstration</h1>
+
+<p>Submit a comment about an event.</p>
+
+<!-- Form for submitting a new comment. -->
+<form method="POST">
+
+    <!-- Include the existing CSRF protection token. -->
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label for="comment">Your Comment:</label>
+
+    <!-- Allow the user to enter a comment. -->
+    <textarea id="comment" name="comment"
+              rows="4" required></textarea>
+
+    <button type="submit">Submit Comment</button>
+
+</form>
+
+<hr>
+
+<h2>Previous Comments</h2>
+
+<!-- Display all comments retrieved from the database. -->
+{% for comment in comments %}
+
+    <div class="comment">
+
+        <!-- INTENTIONALLY INSECURE:
+             The safe filter bypasses HTML escaping.
+             Stored HTML and JavaScript may execute. -->
+
+        <p>{{ comment.comment_text | safe }}</p>
+
+        <!-- Display the comment submission date. -->
+        <small>{{ comment.created_at }}</small>
+
+    </div>
+
+    <hr>
+
+{% else %}
+
+    <!-- Display a message when no comments exist. -->
+    <p>No comments available.</p>
+
+{% endfor %}
+
+{% endblock %}

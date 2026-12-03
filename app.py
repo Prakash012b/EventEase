@@ -856,6 +856,60 @@ def dom_xss_demo():
     return render_template("dom_xss_demo.html")
 
 
+# Stored XSS demonstration.
+# This route allows users to submit and view stored comments.
+@app.route("/xss/stored", methods=["GET", "POST"])
+def stored_xss_demo():
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Check whether a comment has been submitted.
+            if request.method == "POST":
+
+                # Retrieve the comment from the HTML form.
+                comment = request.form.get("comment", "").strip()
+
+                # Only save comments that are not empty.
+                if comment:
+
+                    # Save the comment in the database.
+                    # Parameterised SQL prevents SQL injection.
+                    cursor.execute(
+                        "INSERT INTO xss_comments (comment_text) VALUES (%s)",
+                        (comment,)
+                    )
+
+                    # Save the database changes.
+                    connection.commit()
+
+                # Redirect to prevent duplicate form submissions.
+                return redirect(url_for("stored_xss_demo"))
+
+            # Retrieve all previously saved comments.
+            cursor.execute("""
+                SELECT comment_id, comment_text, created_at
+                FROM xss_comments
+                ORDER BY comment_id DESC
+            """)
+
+            comments = cursor.fetchall()
+
+    finally:
+
+        # Close the database connection.
+        connection.close()
+
+    # Display the stored comments on the demonstration page.
+    return render_template(
+        "stored_xss_demo.html",
+        comments=comments
+    )
+
+
 # Run the Flask development server
 if __name__ == "__main__":
     app.run(debug=True)
