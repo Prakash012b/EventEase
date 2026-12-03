@@ -82,3 +82,18 @@ build/
 # The browser displayed a JavaScript alert, confirming that the application executed the injected script.
 # This happened because the template used Jinja's |safe filter, which bypassed automatic HTML escaping.
 # Typical input - URL parameter or form input
+
+
+
+
+### DOM-Based XSS Demonstration ###
+# DOM-Based XSS occurs when JavaScript processes untrusted input in the browser and inserts it into a webpage without safely handling it.
+
+# What I did in EventEase:
+# Opened http://127.0.0.1:5000/xss/dom in the insecure branch.
+# The page displayed a DOM-Based XSS demonstration.
+# Used a test payload containing an HTML image element with an onerror event.
+# Added the payload after the # symbol in the URL.
+# The browser executed the injected JavaScript and displayed an alert.
+# This happened because the JavaScript used message.innerHTML to insert the supplied input into the webpage.
+# The browser interpreted the supplied input as HTML instead of displaying it as plain text.
