@@ -63,7 +63,7 @@ build/
 # Submitted the test payload ' OR '1'='1' #.
 # The application returned all three dummy events instead of only the matching event.
 # This happened because the insecure Flask route inserted the user's input directly into the SQL query using an f-string.
-
+# Typical input - Login or search field
 
 
 
@@ -81,4 +81,4 @@ build/
 # Submitted <script>alert('DANGER here')</script> as the name.
 # The browser displayed a JavaScript alert, confirming that the application executed the injected script.
 # This happened because the template used Jinja's |safe filter, which bypassed automatic HTML escaping.
-
+# Typical input - URL parameter or form input
