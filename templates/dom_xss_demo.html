@@ -1,0 +1,38 @@
+<!-- Use the shared EventEase website layout. -->
+{% extends "base.html" %}
+
+<!-- Display the secure DOM-Based XSS demonstration. -->
+{% block content %}
+
+<section class="security-demo">
+
+    <h1>DOM-Based XSS Demonstration - Secure</h1>
+
+    <p>
+        This page safely displays information received through a URL.
+    </p>
+
+    <!-- JavaScript will display the supplied message here. -->
+    <div id="welcome-message">
+        No message provided.
+    </div>
+
+</section>
+
+<script>
+    // Read the information after the # symbol in the URL.
+    const userInput = decodeURIComponent(
+        window.location.hash.substring(1)
+    );
+
+    // Find the element where the message will be displayed.
+    const message = document.getElementById("welcome-message");
+
+    // SECURE: textContent displays input as plain text.
+    // It does not interpret the supplied input as HTML.
+    if (userInput) {
+        message.textContent = "Welcome " + userInput;
+    }
+</script>
+
+{% endblock %}
