@@ -11,6 +11,22 @@
 
 <p>Welcome to EventEase administration.</p>
 
+<!-- Security assessment report section. -->
+<h2>Security Assessment</h2>
+
+<p>View the ZAP security testing report.</p>
+
+<!-- Open the security report in a new browser tab. -->
+<a href="{{ url_for('security_report') }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="report-button">
+
+    View ZAP Security Report
+
+</a>
+
+
 <!-- Link to the page where admin adds events. -->
 <p>
     <a href="{{ url_for('add_event') }}">

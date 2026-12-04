@@ -19,6 +19,9 @@ from dotenv import load_dotenv
 # Allows us to preserve the original route information when creating our admin access-control.
 from functools import wraps
 
+# Import the function for serving report files.
+from flask import send_from_directory
+
 # Load private settings from the .env file
 load_dotenv()
 
@@ -282,6 +285,22 @@ def admin_required(route_function):
 def admin_dashboard():
 
     return render_template("admin_dashboard.html")
+
+
+# Display the ZAP security assessment report.
+@app.route("/admin/security-report")
+def security_report():
+
+    # Restrict the security report to administrators.
+    if session.get("role") != "admin":
+        return redirect(url_for("login"))
+
+    # Serve the saved HTML security report.
+    return send_from_directory(
+        "reports",
+        "EventEase-Insecure-ZAP-Report.html"
+    )
+
 
 # Allow administrators to delete an event.
 @app.route("/admin/events/delete/<int:event_id>", methods=["POST"])
