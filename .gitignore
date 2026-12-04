@@ -1,39 +1,33 @@
-# Python cache files
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Virtual environments
+# Python virtual environments.
 venv/
 .venv/
 
-# Private configuration
+# Python cache files.
+__pycache__/
+*.pyc
+
+# Local environment configuration.
 .env
+.env.*
+!.env.example
 
-# VS Code settings
-.vscode/
-
-# Testing and coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Application logs
+# Application logs.
 logs/
 *.log
 
-# Local databases
-*.sqlite3
-*.db
+# ZAP security assessment reports.
+reports/
 
-# Uploaded files
+# Database backups.
+backups/
+*.dump
+
+# Uploaded local files.
 uploads/*
 !uploads/.gitkeep
 
-# Build files
-dist/
-build/
-*.egg-info/
+# Local editor configuration.
+.vscode/
 
 
 #python -m pip install --upgrade pip
@@ -44,9 +38,20 @@ build/
 #python -m pip freeze | Set-Content -Encoding ascii requirements.txt
 #python -m pip install -r requirements.txt
 
+#testing
+#python -m pip install selenium    install selenium for browser testing
+# python -m unittest discover -s tests -v
+
+#for insecure SQL injection test
+#search Christmas shows related event
+#clear search shows all events
+#   ' OR '1'='1' #     shows All events present are found with given SQL injection tested
 
 
-
+#for secure SQL injection test
+#search Christmas shows related event
+#clear search shows all events
+#    ' OR '1'='1' #     shows no match event found which means injection payload doesn't return all three event present 
 
 
 
@@ -91,9 +96,9 @@ build/
 
 # What I did in EventEase:
 # Opened http://127.0.0.1:5000/xss/dom in the insecure branch.
-# The page displayed a DOM-Based XSS demonstration.
+# The page displayed a DOM-Based XSS demonstration. -->
+# <img src=x onerror=alert('DOM XSS Test')> 
 # Used a test payload containing an HTML image element with an onerror event.
-#<img src=x onerror=alert('DOM XSS Test')> 
 # Added the payload after the # symbol in the URL.
 # The browser executed the injected JavaScript and displayed an alert.
 # This happened because the JavaScript used message.innerHTML to insert the supplied input into the webpage.
@@ -120,22 +125,25 @@ build/
 
 
 
-### Sensitive Data Exposure Demonstration ####
-# Sensitive Data Exposure occurs when an application fails to adequately protect confidential information.
+
+
+
+
+### Sensitive Data Exposure Demonstration ###
+
+# Sensitive Data Exposure occurs when an application fails to adequately
+# protect confidential information, such as passwords and personal data.
 
 # What I did in EventEase:
-
-# I created a separate MySQL table called exposure_demo_users containing fictional accounts.
-# I inserted demonstration password values without applying password hashing.
-# I opened the Sensitive Data Exposure demonstration page in the insecure branch:
-# http://127.0.0.1:5000/sensitive-data-demo
-# The application displayed the demonstration accounts and identified their insecure storage method.
-# I inspected the records using MySQL Workbench.
-# The original fictional password values were directly
-# readable in the database.
-# This happened because the original values were
-# inserted without applying a password hashing function.
-# Typical input:
-# Passwords and other confidential account information.
-# Vulnerability:
-# Insecure storage of sensitive information.
+# Created a separate MySQL table called exposure_demo_users.
+# Inserted fictional account records with plain-text password values.
+# Logged into EventEase using the administrator account.
+# Opened http://127.0.0.1:5000/sensitive-data-demo in the insecure branch.
+# The page displayed the demonstration accounts and their insecure storage method.
+# Opened MySQL Workbench and executed the following query:
+# SELECT * FROM exposure_demo_users;
+# The original fictional password values were directly readable in the database.
+# This happened because the password values were inserted without applying
+# a password hashing function.
+# If an unauthorised person gained access to the database, the original
+# passwords could be exposed, potentially leading to account takeover.
