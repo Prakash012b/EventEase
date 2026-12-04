@@ -889,6 +889,105 @@ def stored_xss_demo():
         comments=comments
     )
 
+
+# Create fictional accounts using secure password storage.
+def create_secure_demo_users():
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    # Fictional accounts used for educational testing only.
+    demo_users = [
+        ("demo_student", "SampleValue123"),
+        ("demo_organiser", "SampleValue456")
+    ]
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Process each demonstration account.
+            for username, password in demo_users:
+
+                # Check whether the account already exists.
+                cursor.execute(
+                    """
+                    SELECT user_id
+                    FROM exposure_demo_secure_users
+                    WHERE username = %s
+                    """,
+                    (username,)
+                )
+
+                existing_user = cursor.fetchone()
+
+                # Only insert accounts that do not exist.
+                if not existing_user:
+
+                    # Generate a salted password hash.
+                    password_hash = generate_password_hash(
+                        password,
+                        method="scrypt:131072:8:1"
+                    )
+
+                    # Store the hash instead of the original password.
+                    cursor.execute(
+                        """
+                        INSERT INTO exposure_demo_secure_users
+                        (username, password_hash)
+                        VALUES (%s, %s)
+                        """,
+                        (username, password_hash)
+                    )
+
+            # Save the database changes.
+            connection.commit()
+
+    finally:
+
+        # Close the database connection.
+        connection.close()
+
+# Secure Sensitive Data Exposure demonstration.
+@app.route("/sensitive-data-demo")
+def sensitive_data_demo():
+
+    # Only administrators can access the demonstration.
+    if session.get("role") != "admin":
+        return redirect(url_for("login"))
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Retrieve only necessary account information.
+            # Password hashes are not returned to the browser.
+            cursor.execute("""
+                SELECT user_id, username
+                FROM exposure_demo_secure_users
+            """)
+
+            # Retrieve the account records.
+            users = cursor.fetchall()
+
+    finally:
+
+        # Close the database connection.
+        connection.close()
+
+    # Display the secure demonstration page.
+    return render_template(
+        "sensitive_data_demo.html",
+        users=users
+    )
+
+
+
 # Run the Flask development server
 if __name__ == "__main__":
+
+ # Create the secure fictional demonstration accounts.
+    create_secure_demo_users()
+
     app.run(debug=True)

@@ -126,3 +126,28 @@ build/
 ### SELECT * FROM EventEase.xss_comments;
 # This happened because the HTML template used Jinja's |safe filter, which bypassed automatic HTML escaping.
 # Typical input - Comment forms, reviews, event descriptions, profile information and messages.
+
+
+
+
+
+
+
+### Sensitive Data Exposure Demonstration ###
+
+# Sensitive Data Exposure occurs when an application fails to adequately
+# protect confidential information, such as passwords and personal data.
+
+# What I did in EventEase:
+# Created a separate MySQL table called exposure_demo_users.
+# Inserted fictional account records with plain-text password values.
+# Logged into EventEase using the administrator account.
+# Opened http://127.0.0.1:5000/sensitive-data-demo in the insecure branch.
+# The page displayed the demonstration accounts and their insecure storage method.
+# Opened MySQL Workbench and executed the following query:
+# SELECT * FROM exposure_demo_users;
+# The original fictional password values were directly readable in the database.
+# This happened because the password values were inserted without applying
+# a password hashing function.
+# If an unauthorised person gained access to the database, the original
+# passwords could be exposed, potentially leading to account takeover.
