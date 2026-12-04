@@ -43,8 +43,10 @@ build/
 #saves the package list using ASCII encoding
 #python -m pip freeze | Set-Content -Encoding ascii requirements.txt
 #python -m pip install -r requirements.txt
-#
 
+#testing
+#python -m pip install selenium    install selenium for browser testing
+# python -m unittest discover -s tests -v
 
 #for insecure SQL injection test
 #search Christmas shows related event
