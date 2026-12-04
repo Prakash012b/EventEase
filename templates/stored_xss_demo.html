@@ -1,0 +1,56 @@
+<!-- Use the shared EventEase website layout. -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Stored XSS Demonstration - Secure</h1>
+
+<p>Submit a comment about an event.</p>
+
+<!-- Form for submitting comments. -->
+<form method="POST">
+
+    <!-- Include the CSRF protection token. -->
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label for="comment">Your Comment:</label>
+
+    <!-- Allow the user to enter a comment. -->
+    <textarea id="comment" name="comment"
+              rows="4" required></textarea>
+
+    <button type="submit">Submit Comment</button>
+
+</form>
+
+<hr>
+
+<h2>Previous Comments</h2>
+
+<!-- Display all comments retrieved from the database. -->
+{% for comment in comments %}
+
+    <div class="comment">
+
+        <!-- SECURE:
+             Jinja automatically escapes HTML characters.
+             User input is displayed as plain text. -->
+
+        <p>{{ comment.comment_text }}</p>
+
+        <!-- Display the comment submission date. -->
+        <small>{{ comment.created_at }}</small>
+
+    </div>
+
+    <hr>
+
+{% else %}
+
+    <!-- Display a message when no comments exist. -->
+    <p>No comments available.</p>
+
+{% endfor %}
+
+{% endblock %}

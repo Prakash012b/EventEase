@@ -107,3 +107,22 @@ build/
 # The browser executed the injected JavaScript and displayed an alert.
 # This happened because the JavaScript used message.innerHTML to insert the supplied input into the webpage.
 # The browser interpreted the supplied input as HTML instead of displaying it as plain text.
+
+
+
+
+###Stored XSS Demonstration###
+# The attacker submits malicious JavaScript through an application input field. The application stores the malicious content in a database and executes it in the browser when the content is displayed unsafely.
+
+# What I did in EventEase:
+
+# Opened http://127.0.0.1:5000/xss/stored in the insecure branch.
+# Entered a normal comment and submitted it. EventEase saved the comment in the MySQL database and displayed it on the webpage.
+# Submitted <script>alert('Stored XSS Test')</script> as a comment.
+# The browser displayed a JavaScript alert, confirming that the injected script executed.
+# Refreshed the webpage and the alert appeared again without submitting another comment.
+# Checked the xss_comments table in MySQL Workbench and confirmed that the malicious comment was stored in the database.
+### -- Retrieve all comments stored in the database.
+### SELECT * FROM EventEase.xss_comments;
+# This happened because the HTML template used Jinja's |safe filter, which bypassed automatic HTML escaping.
+# Typical input - Comment forms, reviews, event descriptions, profile information and messages.
