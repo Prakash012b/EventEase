@@ -11,6 +11,7 @@
 
 <p>Welcome to EventEase administration.</p>
 
+
 <!-- Link to the page where admin adds events. -->
 <p>
     <a href="{{ url_for('add_event') }}">
@@ -24,6 +25,29 @@
         Browse Events
     </a>
 </p>
+
+
+
+<!-- Security assessment reports section. -->
+<hr>
+
+<h2>Security Assessment Reports</h2>
+
+<p>
+    Compare the security findings of the insecure
+    and secure EventEase implementations.
+</p>
+
+
+<!-- Open the secure assessment report. -->
+<a href="{{ url_for('security_report', report_type='secure') }}"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="report-button">
+
+    View Secure ZAP Report
+
+</a>
 
 <!-- End the main page content. -->
 {% endblock %}

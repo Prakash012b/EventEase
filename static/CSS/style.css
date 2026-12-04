@@ -371,6 +371,25 @@ button {
 }
 
 
+/* Style the security report links. */
+.report-button {
+    display: inline-block;
+    background-color: #333;
+    color: white;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+/* Change colour when the mouse is over a link. */
+.report-button:hover {
+    background-color: #555;
+}
+
+
+
+
 /*  Website footer */
 
 .website-footer {

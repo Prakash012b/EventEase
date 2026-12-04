@@ -118,7 +118,6 @@ class TestEventEase(unittest.TestCase):
         # Verify that event-related content is displayed.
         self.assertIn("Events", page_text)
 
-
     # AT05 - Verify the View Event Details functionality.
     def test_event_details(self):
 
@@ -148,7 +147,6 @@ class TestEventEase(unittest.TestCase):
             self.driver.current_url,
             details_url
         )
-
 
     # AT06 - Verify administrator access restrictions.
     def test_admin_access(self):
