@@ -1,39 +1,33 @@
-# Python cache files
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Virtual environments
+# Python virtual environments.
 venv/
 .venv/
 
-# Private configuration
+# Python cache files.
+__pycache__/
+*.pyc
+
+# Local environment configuration.
 .env
+.env.*
+!.env.example
 
-# VS Code settings
-.vscode/
-
-# Testing and coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Application logs
+# Application logs.
 logs/
 *.log
 
-# Local databases
-*.sqlite3
-*.db
+# ZAP security assessment reports.
+reports/
 
-# Uploaded files
+# Database backups.
+backups/
+*.dump
+
+# Uploaded local files.
 uploads/*
 !uploads/.gitkeep
 
-# Build files
-dist/
-build/
-*.egg-info/
+# Local editor configuration.
+.vscode/
 
 
 #python -m pip install --upgrade pip
