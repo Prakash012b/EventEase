@@ -910,6 +910,44 @@ def stored_xss_demo():
     )
 
 
+
+# Sensitive Data Exposure educational demonstration.
+# This route examines fictional account records only.
+
+@app.route("/sensitive-data-demo")
+def sensitive_data_demo():
+
+    # Restrict the demonstration to administrator accounts.
+    if session.get("role") != "admin":
+        return redirect(url_for("login"))
+
+    # Connect to the EventEase database.
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+
+            # Retrieve fictional account identifiers.
+            # Password values are not returned to the browser.
+            cursor.execute("""
+                SELECT user_id, username
+                FROM EventEase.exposure_demo_users
+            """)
+
+            # Retrieve the demonstration records.
+            users = cursor.fetchall()
+
+    finally:
+
+        # Close the database connection.
+        connection.close()
+
+    # Display the password storage demonstration.
+    return render_template(
+        "sensitive_data_demo.html",
+        users=users
+    )
+
 # Run the Flask development server
 if __name__ == "__main__":
     app.run(debug=True)

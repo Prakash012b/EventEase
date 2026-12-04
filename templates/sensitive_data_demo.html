@@ -1,0 +1,46 @@
+<!-- Extend the shared EventEase website layout. -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Sensitive Data Exposure Demonstration</h1>
+
+<!-- Explain the educational demonstration. -->
+<p>This demonstration uses fictional account records.</p>
+
+<h2>Insecure Password Storage</h2>
+
+<p>Storage method: Plain text</p>
+
+<p>Password hashing: Not implemented</p>
+
+<h2>Demonstration Accounts</h2>
+
+<!-- Display the fictional account information. -->
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>User ID</th>
+        <th>Username</th>
+        <th>Storage Method</th>
+    </tr>
+
+    <!-- Loop through the demonstration accounts. -->
+    {% for user in users %}
+
+    <tr>
+        <td>{{ user.user_id }}</td>
+        <td>{{ user.username }}</td>
+        <td>Plain text</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+<p>
+    The demonstration database stores original password
+    values without password hashing.
+</p>
+
+{% endblock %}

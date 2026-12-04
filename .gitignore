@@ -93,6 +93,7 @@ build/
 # Opened http://127.0.0.1:5000/xss/dom in the insecure branch.
 # The page displayed a DOM-Based XSS demonstration.
 # Used a test payload containing an HTML image element with an onerror event.
+#<img src=x onerror=alert('DOM XSS Test')> 
 # Added the payload after the # symbol in the URL.
 # The browser executed the injected JavaScript and displayed an alert.
 # This happened because the JavaScript used message.innerHTML to insert the supplied input into the webpage.
@@ -116,3 +117,25 @@ build/
 ### SELECT * FROM EventEase.xss_comments;
 # This happened because the HTML template used Jinja's |safe filter, which bypassed automatic HTML escaping.
 # Typical input - Comment forms, reviews, event descriptions, profile information and messages.
+
+
+
+### Sensitive Data Exposure Demonstration ####
+# Sensitive Data Exposure occurs when an application fails to adequately protect confidential information.
+
+# What I did in EventEase:
+
+# I created a separate MySQL table called exposure_demo_users containing fictional accounts.
+# I inserted demonstration password values without applying password hashing.
+# I opened the Sensitive Data Exposure demonstration page in the insecure branch:
+# http://127.0.0.1:5000/sensitive-data-demo
+# The application displayed the demonstration accounts and identified their insecure storage method.
+# I inspected the records using MySQL Workbench.
+# The original fictional password values were directly
+# readable in the database.
+# This happened because the original values were
+# inserted without applying a password hashing function.
+# Typical input:
+# Passwords and other confidential account information.
+# Vulnerability:
+# Insecure storage of sensitive information.
